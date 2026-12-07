@@ -14,7 +14,7 @@ def test_create_incident_with_mock_repository():
 
     incident = IncidentCreate(
         title = "Database connection failure",
-        applications="Billing API",
+        application="Billing API",
         severity="HIGH",
         description="Unable to connect to database",
         reported_by="Support Team"
@@ -50,7 +50,7 @@ def test_create_incident_when_repository_fails():
 
     incident = IncidentCreate(
         title="Database connection failure",
-        applications="Billing API",
+        application="Billing API",
         severity="HIGH",
         description="Unable to connect to the dabase",
         reported_by="Support Team"

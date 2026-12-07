@@ -5,7 +5,7 @@ from typing import Literal
 # Defines and validates incident information submitted by a user
 class IncidentCreate(BaseModel):
     title: str = Field(min_length=5, max_length=150)
-    applications: str = Field(min_length=2, max_length=100)
+    application: str = Field(min_length=2, max_length=100)
     severity: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
     description: str = Field(min_length=10, max_length=2000)
     reported_by: str = Field(min_length=2, max_length=100)

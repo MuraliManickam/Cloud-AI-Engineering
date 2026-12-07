@@ -11,7 +11,7 @@ def test_valid_incident_severity(severity):
         title="Database Connection Failure",
         description="Database connectin timedout.",
         severity=severity,
-        applications="Payment API",
+        application="Payment API",
         reported_by="Support Team"
     )
 
@@ -27,7 +27,7 @@ def test_invalid_incident_severity(severity):
         title="Database Connection Failure",
         description="Database connectin timedout.",
         severity=severity,
-        applications="Billing API",
+        application="Billing API",
         reported_by="Support Team"
     )
 

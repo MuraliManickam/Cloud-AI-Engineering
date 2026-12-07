@@ -1,9 +1,10 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Depends
 from app.models import IncidentCreate, IncidentReponse
 import logging
 from app.services.incident_service import (
-    incident_service,
-    IncidentNotFoundError
+    IncidentService,
+    IncidentNotFoundError,
+    get_incident_service
 )
 
 logger = logging.getLogger(__name__)
@@ -13,9 +14,10 @@ router = APIRouter(
 )
 
 @router.post("", response_model=IncidentReponse, status_code=status.HTTP_201_CREATED)
-def create_incident(incident: IncidentCreate):
+def create_incident(incident: IncidentCreate,
+                    service: IncidentService = Depends(get_incident_service)):
     try:
-        return incident_service.create_incident(incident)
+        return service.create_incident(incident)
     except Exception:
         logger.exception("Unexpected error while creating incident")
         raise HTTPException(
@@ -24,13 +26,17 @@ def create_incident(incident: IncidentCreate):
         )
     
 @router.get("", response_model=list[IncidentReponse])
-def get_incidents(severity: str | None = None):
-    return incident_service.get_all_incidents(severity)
+def get_incidents(
+    severity: str | None = None,
+    service: IncidentService = Depends(get_incident_service)):
+    return service.get_all_incidents(severity)
 
 @router.get("/{incident_id}", response_model=IncidentReponse)
-def get_incident(incident_id: int):
+def get_incident(
+    incident_id: int,
+    service: IncidentService = Depends(get_incident_service)):
     try:
-        return incident_service.get_incident_by_id(incident_id)
+        return service.get_incident_by_id(incident_id)
 
     except IncidentNotFoundError:
         raise HTTPException(

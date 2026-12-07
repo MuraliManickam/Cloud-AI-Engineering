@@ -4,7 +4,7 @@ from app.models import IncidentCreate, IncidentReponse
 # Step 1: Simulate Incident Submission
 incindent_input = IncidentCreate(
     title="Database connection failure!",
-    applications="Payment API",
+    application="Payment API",
     severity="CRITICAL",
     description="Database connections are timing out.",
     reported_by="Support Team"
