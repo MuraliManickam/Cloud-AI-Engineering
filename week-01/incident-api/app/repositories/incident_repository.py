@@ -1,4 +1,4 @@
-from app.models import IncidentReponse
+from app.models import IncidentReponse, IncidentUpdate
 
 class InMemoryIncidentRepository:
 
@@ -20,4 +20,26 @@ class InMemoryIncidentRepository:
         self._next_id += 1
         return incident_id
 
+    def update(self, incident_id: int, incident: IncidentUpdate) -> IncidentReponse | None:
+        existing_incident = self._incidents.get(incident_id)
+
+        if existing_incident is None:
+            return None
+
+        update_data = incident.model_dump(exclude_unset=True)
+        updated_incident = existing_incident.model_copy(
+            update = update_data
+        )
+        self._incidents[incident_id] = updated_incident
+        return updated_incident
+
+    def delete(self, incident_id: int) -> bool:
+        existing_incident = self._incidents.get(incident_id)
+        
+        if existing_incident is None:
+            return False
+
+        del self._incidents[incident_id]
+        return True
+        
 incident_repository = InMemoryIncidentRepository()

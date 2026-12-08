@@ -28,6 +28,8 @@ def test_repository_generate_unique_ids(repository):
     thrird_id = repository.generate_id()
 
     assert len({first_id, second_id, thrird_id}) == 3 
+
+  
 # def test_repository():
 
 #     repository = InMemoryIncidentRepository()

@@ -1,6 +1,6 @@
 from app.database import SessionLocal
 from app.db_models import IncidentDB
-from app.models import IncidentCreate, IncidentReponse
+from app.models import IncidentCreate, IncidentReponse, IncidentUpdate
 from datetime import timezone
 from sqlalchemy import select
 
@@ -51,19 +51,26 @@ class SQLAlchemyIncidentRepository:
                 return None
             return self._to_response(incident)
 
-    def update_severity(self, 
-                        incident_id: int,
-                        severity: str) -> bool:
+    def update(self, 
+               incident_id: int,
+               incident: IncidentUpdate) -> IncidentReponse | None:
+        
         with self.session_factory.begin() as session:
-            incident = session.get(IncidentDB, incident_id)
+        
+            db_incident = session.get(IncidentDB, incident_id)
 
-            if incident is None:
-                return False
+            if db_incident is None:
+                return None
 
-            incident.severity = severity
+            update_data = incident.model_dump(exclude_unset=True)
+
+            for field, value in update_data.items():
+                setattr(db_incident, field, value)
+
             session.flush()
+            session.refresh(db_incident)
 
-            return True
+            return IncidentReponse.model_validate(db_incident)
 
     def delete(self, incident_id: int) -> bool:
         with self.session_factory.begin() as session:

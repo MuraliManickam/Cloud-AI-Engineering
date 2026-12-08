@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import logging
 
-from app.models import IncidentCreate, IncidentReponse
+from app.models import IncidentCreate, IncidentReponse, IncidentUpdate
 from app.repositories.interfaces import IncidentRepository
 from app.repositories.sqlalchemy_incident_repository import (
     SQLAlchemyIncidentRepository
@@ -53,7 +53,19 @@ class IncidentService:
                 f"Incident {incident_id} does not exist."
             )
         return incident
-    
+
+    def update_incident(
+            self,
+            incident_id: int,
+            incident: IncidentUpdate
+    ) -> IncidentReponse | None:
+        return self.repository.update(incident_id, incident)
+
+    def delete_incident(
+            self,
+            incident_id: int
+    ) -> bool:
+        return self.repository.delete(incident_id)
 # create one service instance
 def get_incident_service() -> IncidentService:
     repository = SQLAlchemyIncidentRepository()

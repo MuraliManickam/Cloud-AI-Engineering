@@ -1,4 +1,4 @@
-
+from app.models import IncidentUpdate
 from app.repositories.sqlalchemy_incident_repository import (
     SQLAlchemyIncidentRepository
 )
@@ -13,7 +13,7 @@ high_incidents = repository.get_all(severity="HIGH")
 print("HIGH severity incidents:", len(high_incidents))
 
 # 3. Update severity
-updated = repository.update_severity(1, "CRITICAL")
+updated = repository.update(1001, IncidentUpdate(severity="CRITICAL"))
 print("Updated successful: ", updated)
 
 # 4. Verify updated value

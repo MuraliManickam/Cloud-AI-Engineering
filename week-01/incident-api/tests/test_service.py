@@ -1,16 +1,13 @@
 from unittest.mock import Mock
+from datetime import datetime, timezone
 import pytest
-from app.models import IncidentCreate, IncidentReponse
+from app.models import IncidentCreate, IncidentReponse, IncidentUpdate
 from app.services.incident_service import IncidentService
 
 def test_create_incident_with_mock_repository():
 
     # Arrange: create a mock repository
     mock_repository = Mock()
-
-    mock_repository.generate_id.return_value = 1001
-
-    service = IncidentService(mock_repository)
 
     incident = IncidentCreate(
         title = "Database connection failure",
@@ -20,29 +17,41 @@ def test_create_incident_with_mock_repository():
         reported_by="Support Team"
     )
 
+    expected_result = IncidentReponse(
+        incident_id=1001,
+        title="Database connection failure",
+        application="Billing API",
+        severity="HIGH",
+        description="Unable to connect to database",
+        reported_by="Support Team",
+        status="OPEN",
+        created_at=datetime.now(timezone.utc)
+    )
+
+    mock_repository.create.return_value = expected_result
+    service = IncidentService(mock_repository)
+
     # Act: create incident
     result = service.create_incident(incident)
-
-    print("Mock repository:", mock_repository)
-    print("Generate ID calls:", mock_repository.generate_id.call_count)
-    print("Save calls:", mock_repository.save.call_count)
-    print("Result:", result)
+    print("Result:", repr(result))
+    print("Expected:", repr(expected_result))
+    print("Same object:", result is expected_result)
+    print("Result type:", type(result))
+    print("Expected type:", type(expected_result))
+    print("Mock calls:", mock_repository.mock_calls)
 
     # Assert: verify returned incident
     assert isinstance(result, IncidentReponse)
-    assert result.incident_id == 1001
-    assert result.status == "OPEN"
+    assert result == expected_result
 
     # Verify repository interactions
-    mock_repository.generate_id.assert_called_once()
-    mock_repository.save.assert_called_once_with(result)
+    mock_repository.create.assert_called_once_with(incident)
 
 def test_create_incident_when_repository_fails():    
 
     # Arrange
     mock_repository = Mock()
-    mock_repository.generate_id.return_value = 2001
-    mock_repository.save.side_effect = RuntimeError(
+    mock_repository.create.side_effect = RuntimeError(
         "Simulated database connection failure"
     )
 
@@ -66,9 +75,83 @@ def test_create_incident_when_repository_fails():
 
     # Verify interactions
     # mock_repository.generate_id.assert_called_once()
-    mock_repository.save.assert_called_once()
+    mock_repository.create.assert_called_once_with(incident)
     
+def test_update_incident_with_mock_repository():
 
+    # Arrange: create a mock repository
+    mock_repository = Mock()
+
+    incident = IncidentUpdate(
+        title = "Database connection failure",
+        status="IN_PROGRESS"
+    )
+
+    expected_result = IncidentReponse(
+        incident_id=1001,
+        title="Database connection failure",
+        application="Billing API",
+        severity="HIGH",
+        description="Unable to connect to database",
+        reported_by="Support Team",
+        status="IN_PROGRESS",
+        created_at=datetime.now(timezone.utc)
+    )
+
+    mock_repository.update.return_value = expected_result
+    service = IncidentService(mock_repository)
+
+    # Act: create incident
+    result = service.update_incident(1001, incident)
+
+    # Assert: verify returned incident
+    assert isinstance(result, IncidentReponse)
+    assert result == expected_result
+
+    # Verify repository interactions
+    mock_repository.update.assert_called_once_with(1001, incident)
+
+
+def test_update_nonexisting_incident_with_mock_repository():
+
+    # Arrange: create a mock repository
+    mock_repository = Mock()
+
+    incident = IncidentUpdate(
+        title = "Database connection failure",
+        status="IN_PROGRESS"
+    )
+
+    expected_result = None
+
+    mock_repository.update.return_value = expected_result
+    service = IncidentService(mock_repository)
+
+    # Act: create incident
+    result = service.update_incident(1001, incident)
+
+    # Assert: verify returned incident
+    assert result == expected_result
+
+    # Verify repository interactions
+    mock_repository.update.assert_called_once_with(1001, incident)
+
+def test_delete_incident():
+    mock_repository = Mock()
+    mock_repository.delete.return_value = True
+
+    service = IncidentService(mock_repository)
+    result = service.delete_incident(1001)
+
+    assert result is True
+    mock_repository.delete.assert_called_once_with(1001)
+
+def test_delete_incident_not_found():
+    mock_repository = Mock()
+    mock_repository.delete.return_value = False
+    service = IncidentService(mock_repository)
+    result = service.delete_incident(9999)
+    assert result is False
 # def test_service():
 #     service = IncidentService(incident_repository)
 

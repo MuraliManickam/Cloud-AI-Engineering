@@ -10,7 +10,7 @@ print("Total Incidents: ", len(incidents))
 
 for incident in incidents:
     print(
-        incident.id,
+        incident.incident_id,
         incident.title,
         incident.application,
         incident.severity,

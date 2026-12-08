@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from typing import Literal
 
@@ -12,7 +12,11 @@ class IncidentCreate(BaseModel):
 
 # Extends the input model (IncidentCreate) with server generated information
 class IncidentReponse(IncidentCreate):
-    incident_id: int
+    model_config = ConfigDict(from_attributes=True, validate_by_name=True, validate_by_alias=True)
+    incident_id: int = Field(validation_alias="id")
     status: Literal["OPEN", "IN_PROGRESS", "RESOLVED"] = "OPEN"
     created_at: datetime
 
+class IncidentUpdate(BaseModel):
+    title: str | None = None
+    status: str | None = None
